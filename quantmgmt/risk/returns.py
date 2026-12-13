@@ -8,7 +8,7 @@ from .utils import TRADING_DAYS, validate_periods_per_year
 def to_returns(prices: pd.Series | pd.DataFrame,method: str = "simple") -> pd.Series | pd.DataFrame:
 
     if method == "simple":
-        return prices.pct_change()
+        return prices.pct_change(fill_method=None)
 
     if method == "log":
         return np.log(prices / prices.shift(1))
