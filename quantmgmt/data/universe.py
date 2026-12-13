@@ -34,6 +34,19 @@ ETF_UNIVERSE = {
     ],
 }
 
+IBEX_35_CONSTITUENTS = [
+    "ANA.MC", "ANE.MC", "ACX.MC", "ACS.MC", "AENA.MC",
+    "AMS.MC", "MTS.MC", "SAB.MC", "SAN.MC", "BKT.MC",
+    "BBVA.MC", "CABK.MC", "CLNX.MC", "COL.MC", "ENG.MC",
+    "ELE.MC", "FER.MC", "FDR.MC", "GRF.MC", "IAG.MC",
+    "IBE.MC", "ITX.MC", "IDR.MC", "ROVI.MC", "LOG.MC",
+    "MAP.MC", "MRL.MC", "NTGY.MC", "PUIG.MC", "RED.MC",
+    "REP.MC", "SCYR.MC", "SLR.MC", "TEF.MC", "UNI.MC",
+]
+
+IBEX_35_INDEX = "^IBEX"
+
+
 
 def get_universe() -> list[str]:
     """
