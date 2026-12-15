@@ -58,3 +58,46 @@ def rank_to_normal_cross_sectional(
         return result
 
     return data.apply(transform_row, axis=1)
+
+
+
+def neutralize_cross_sectional(signal: pd.DataFrame, factors: pd.DataFrame | dict[str, pd.DataFrame]) -> pd.DataFrame:
+
+    if isinstance(factors, pd.DataFrame):
+        factors = {"factor": factors}
+
+    result = pd.DataFrame(np.nan, index=signal.index, columns=signal.columns)
+
+    for date in signal.index:
+        y = signal.loc[date]
+
+        X = pd.DataFrame({
+            name: factor.loc[date]
+            for name, factor in factors.items()
+        })
+
+        valid = y.notna() & X.notna().all(axis=1)
+
+        if valid.sum() <= X.shape[1] + 1:
+            continue
+
+        X_valid = X.loc[valid].to_numpy()
+        y_valid = y.loc[valid].to_numpy()
+
+        # Add intercept
+        X_valid = np.column_stack([
+            np.ones(len(X_valid)),
+            X_valid,
+        ])
+
+        coefficients, *_ = np.linalg.lstsq(
+            X_valid,
+            y_valid,
+            rcond=None,
+        )
+
+        residuals = y_valid - X_valid @ coefficients
+
+        result.loc[date, valid] = residuals
+
+    return result
