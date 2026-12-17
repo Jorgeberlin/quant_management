@@ -59,3 +59,16 @@ def test_autocorrelacion_senal_constante_es_uno():
     fila = np.arange(12, dtype=float)
     s = pd.DataFrame([fila] * 4, index=idx)
     assert np.allclose(signal_autocorrelation(s, min_assets=5), 1.0)
+
+
+def test_empates_no_vacian_el_quintil_superior():
+    """Muchos activos empatados en el valor máximo no pueden dejar Q5 vacío."""
+    idx = pd.period_range("2020-01", periods=3, freq="M")
+    cols = [f"A{i}" for i in range(20)]
+    fila = np.r_[np.linspace(0.5, 0.9, 8), np.ones(12)]   # 12 de 20 activos empatados en 1
+    signal = pd.DataFrame([fila] * 3, index=idx, columns=cols)
+    returns = pd.DataFrame(0.01, index=idx, columns=cols)
+
+    q = quantile_returns(signal, returns)
+    assert q["Q5"].notna().all()
+    assert q["LS"].notna().all()

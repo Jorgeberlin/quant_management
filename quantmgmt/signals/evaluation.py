@@ -95,7 +95,11 @@ def quantile_returns(
     signal, returns = signal.align(returns, join="inner")
     signal = signal.where(returns.notna())
 
-    pct = signal.rank(axis=1, pct=True)
+      # Empates: con method="average" un grupo grande de empatados en la parte alta
+    # (p. ej. varios activos en su máximo, señal = 1) recibe un percentil medio
+    # y puede dejar vacío el quintil superior. Con method="max" todo el grupo
+    # empatado va al cuantil que le corresponde por su rango más alto.
+    pct = signal.rank(axis=1, pct=True, method="max")
     bucket = np.ceil(pct * n_quantiles).clip(1, n_quantiles)
 
     out = pd.DataFrame({
