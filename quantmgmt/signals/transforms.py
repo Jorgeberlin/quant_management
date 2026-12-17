@@ -1,5 +1,7 @@
 
+import numpy as np
 import pandas as pd
+from scipy.stats import norm, rankdata
 
 
 def winsorize_cross_sectional(
@@ -30,9 +32,6 @@ def zscore_cross_sectional(
     return data.sub(row_mean, axis=0).div(row_std, axis=0)
 
 
-import numpy as np
-import pandas as pd
-from scipy.stats import norm, rankdata
 
 
 def rank_to_normal_cross_sectional(
@@ -101,3 +100,16 @@ def neutralize_cross_sectional(signal: pd.DataFrame, factors: pd.DataFrame | dic
         result.loc[date, valid] = residuals
 
     return result
+
+def lag(signal: pd.DataFrame, periods: int = 1) -> pd.DataFrame:
+    """
+    Retrasa la señal `periods` periodos en el tiempo.
+
+    Es la única transformación temporal del pipeline: la señal calculada
+    con información hasta t solo puede usarse para el retorno de t+1.
+    Se aplica siempre antes de evaluar la señal contra los retornos.
+    """
+    if periods < 0:
+        raise ValueError("periods no puede ser negativo (sería look-ahead).")
+
+    return signal.shift(periods)
